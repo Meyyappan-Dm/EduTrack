@@ -1,0 +1,1415 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EduTrack — Design Document</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&family=JetBrains+Mono:wght@300;400&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #050810;
+    --bg2: #080d1a;
+    --bg3: #0c1225;
+    --surface: rgba(12, 20, 42, 0.6);
+    --border: rgba(99, 155, 255, 0.12);
+    --border-bright: rgba(99, 155, 255, 0.28);
+    --text: #e8eeff;
+    --text-muted: rgba(200, 215, 255, 0.45);
+    --text-dim: rgba(200, 215, 255, 0.22);
+    --accent: #4f8fff;
+    --accent2: #7b5fff;
+    --accent3: #00e5c0;
+    --accent4: #ff6b6b;
+    --glow: rgba(79, 143, 255, 0.18);
+    --glow2: rgba(123, 95, 255, 0.14);
+    --font-display: 'Syne', sans-serif;
+    --font-body: 'DM Sans', sans-serif;
+    --font-mono: 'JetBrains Mono', monospace;
+  }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font-body);
+    font-size: 15px;
+    line-height: 1.7;
+    overflow-x: hidden;
+  }
+
+  /* === CANVAS BG === */
+  #cosmos {
+    position: fixed;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  /* === LAYOUT === */
+  .wrapper { position: relative; z-index: 1; max-width: 1160px; margin: 0 auto; padding: 0 40px; }
+
+  /* === NAV === */
+  nav {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    z-index: 100;
+    padding: 20px 0;
+    background: rgba(5, 8, 16, 0.72);
+    backdrop-filter: blur(24px);
+    -webkit-backdrop-filter: blur(24px);
+    border-bottom: 1px solid var(--border);
+  }
+  .nav-inner {
+    max-width: 1160px; margin: 0 auto; padding: 0 40px;
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .nav-logo {
+    font-family: var(--font-display);
+    font-weight: 800;
+    font-size: 20px;
+    letter-spacing: -0.5px;
+    background: linear-gradient(120deg, #fff 0%, var(--accent) 60%, var(--accent2) 100%);
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  }
+  .nav-links { display: flex; gap: 32px; list-style: none; }
+  .nav-links a {
+    color: var(--text-muted);
+    text-decoration: none;
+    font-size: 13px;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    transition: color 0.2s;
+  }
+  .nav-links a:hover { color: var(--text); }
+  .nav-badge {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--accent3);
+    border: 1px solid rgba(0, 229, 192, 0.3);
+    padding: 4px 12px;
+    border-radius: 20px;
+    letter-spacing: 0.08em;
+  }
+
+  /* === HERO === */
+  .hero {
+    min-height: 100vh;
+    display: flex; flex-direction: column; justify-content: center;
+    padding-top: 100px;
+    position: relative;
+    overflow: hidden;
+  }
+  .hero-eyebrow {
+    display: inline-flex; align-items: center; gap: 10px;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--accent3);
+    margin-bottom: 28px;
+    opacity: 0; animation: fadeUp 0.8s 0.2s forwards;
+  }
+  .hero-eyebrow::before {
+    content: '';
+    display: block; width: 24px; height: 1px;
+    background: var(--accent3);
+  }
+  .hero-title {
+    font-family: var(--font-display);
+    font-size: clamp(52px, 7vw, 96px);
+    font-weight: 800;
+    line-height: 0.95;
+    letter-spacing: -3px;
+    margin-bottom: 32px;
+    opacity: 0; animation: fadeUp 0.9s 0.35s forwards;
+  }
+  .hero-title .line1 { display: block; color: #fff; }
+  .hero-title .line2 {
+    display: block;
+    background: linear-gradient(90deg, var(--accent) 0%, var(--accent2) 50%, var(--accent3) 100%);
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  }
+  .hero-sub {
+    max-width: 560px;
+    color: var(--text-muted);
+    font-size: 17px;
+    font-weight: 300;
+    line-height: 1.8;
+    margin-bottom: 56px;
+    opacity: 0; animation: fadeUp 0.9s 0.5s forwards;
+  }
+  .hero-meta {
+    display: flex; gap: 40px;
+    opacity: 0; animation: fadeUp 0.9s 0.65s forwards;
+  }
+  .hero-meta-item { display: flex; flex-direction: column; gap: 4px; }
+  .hero-meta-label {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--text-dim);
+  }
+  .hero-meta-value {
+    font-family: var(--font-display);
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--text);
+  }
+
+  /* 3D Orb */
+  .hero-orb {
+    position: absolute;
+    right: -80px; top: 50%;
+    transform: translateY(-50%);
+    width: 580px; height: 580px;
+    pointer-events: none;
+    opacity: 0; animation: fadeIn 1.5s 0.8s forwards;
+  }
+  .orb-svg { width: 100%; height: 100%; }
+
+  /* === SECTION BASE === */
+  section { padding: 120px 0; position: relative; }
+  .section-label {
+    display: inline-flex; align-items: center; gap: 10px;
+    font-family: var(--font-mono);
+    font-size: 10px;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 16px;
+    opacity: 0.7;
+  }
+  .section-label::before {
+    content: '';
+    display: block; width: 18px; height: 1px;
+    background: var(--accent);
+  }
+  .section-title {
+    font-family: var(--font-display);
+    font-size: clamp(32px, 4vw, 52px);
+    font-weight: 800;
+    letter-spacing: -2px;
+    line-height: 1.05;
+    margin-bottom: 20px;
+    color: #fff;
+  }
+  .section-desc {
+    max-width: 520px;
+    color: var(--text-muted);
+    font-size: 16px;
+    font-weight: 300;
+    line-height: 1.8;
+    margin-bottom: 64px;
+  }
+
+  /* === DIVIDER === */
+  .divider {
+    height: 1px;
+    background: linear-gradient(90deg, transparent, var(--border-bright), transparent);
+    margin: 0;
+  }
+
+  /* === DESIGN PHILOSOPHY CARDS === */
+  .philosophy-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 2px;
+    background: var(--border);
+    border: 1px solid var(--border);
+    border-radius: 24px;
+    overflow: hidden;
+  }
+  .phil-card {
+    background: var(--bg2);
+    padding: 40px 36px;
+    position: relative;
+    transition: background 0.3s;
+  }
+  .phil-card:hover { background: var(--bg3); }
+  .phil-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0; height: 2px;
+    opacity: 0;
+    transition: opacity 0.3s;
+  }
+  .phil-card:hover::before { opacity: 1; }
+  .phil-card:nth-child(1)::before { background: linear-gradient(90deg, var(--accent), var(--accent2)); }
+  .phil-card:nth-child(2)::before { background: linear-gradient(90deg, var(--accent2), var(--accent3)); }
+  .phil-card:nth-child(3)::before { background: linear-gradient(90deg, var(--accent3), var(--accent)); }
+  .phil-card:nth-child(4)::before { background: linear-gradient(90deg, var(--accent4), var(--accent2)); }
+  .phil-card:nth-child(5)::before { background: linear-gradient(90deg, var(--accent), var(--accent4)); }
+  .phil-card:nth-child(6)::before { background: linear-gradient(90deg, var(--accent2), var(--accent)); }
+  .phil-num {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    color: var(--text-dim);
+    letter-spacing: 0.12em;
+    margin-bottom: 24px;
+  }
+  .phil-icon {
+    width: 40px; height: 40px;
+    margin-bottom: 20px;
+    display: flex; align-items: center; justify-content: center;
+    border-radius: 10px;
+    background: var(--glow);
+    border: 1px solid var(--border-bright);
+    font-size: 18px;
+  }
+  .phil-heading {
+    font-family: var(--font-display);
+    font-size: 18px;
+    font-weight: 700;
+    margin-bottom: 12px;
+    color: #fff;
+    letter-spacing: -0.5px;
+  }
+  .phil-body { font-size: 13.5px; color: var(--text-muted); line-height: 1.75; }
+
+  /* === COLOR PALETTE === */
+  .palette-section { }
+  .palette-row {
+    display: flex; gap: 12px; margin-bottom: 16px;
+    flex-wrap: wrap;
+  }
+  .swatch {
+    flex: 1; min-width: 140px;
+    border-radius: 16px;
+    padding: 24px 20px 20px;
+    border: 1px solid var(--border);
+    position: relative;
+    overflow: hidden;
+  }
+  .swatch-color {
+    width: 40px; height: 40px;
+    border-radius: 50%;
+    margin-bottom: 16px;
+    box-shadow: 0 0 24px currentColor;
+  }
+  .swatch-name {
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 14px;
+    margin-bottom: 4px;
+  }
+  .swatch-hex {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--text-muted);
+  }
+  .swatch-role { font-size: 12px; color: var(--text-dim); margin-top: 8px; }
+
+  /* === TYPOGRAPHY === */
+  .type-demo {
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    overflow: hidden;
+  }
+  .type-row {
+    display: flex; align-items: flex-start; gap: 40px;
+    padding: 36px 40px;
+    border-bottom: 1px solid var(--border);
+  }
+  .type-row:last-child { border-bottom: none; }
+  .type-meta { min-width: 160px; }
+  .type-meta-label {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--text-dim);
+    margin-bottom: 6px;
+  }
+  .type-meta-spec {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    color: var(--accent);
+  }
+  .type-preview { flex: 1; }
+  .t-hero { font-family: var(--font-display); font-size: 64px; font-weight: 800; letter-spacing: -3px; line-height: 0.95; color: #fff; }
+  .t-h1 { font-family: var(--font-display); font-size: 40px; font-weight: 800; letter-spacing: -1.5px; color: #fff; }
+  .t-h2 { font-family: var(--font-display); font-size: 28px; font-weight: 700; letter-spacing: -0.8px; color: #fff; }
+  .t-h3 { font-family: var(--font-display); font-size: 20px; font-weight: 600; letter-spacing: -0.4px; color: #fff; }
+  .t-body { font-family: var(--font-body); font-size: 16px; font-weight: 300; color: var(--text-muted); line-height: 1.8; }
+  .t-label { font-family: var(--font-mono); font-size: 11px; letter-spacing: 0.15em; text-transform: uppercase; color: var(--accent); }
+  .t-mono { font-family: var(--font-mono); font-size: 13px; color: var(--accent3); }
+
+  /* === SCREEN WIREFRAMES === */
+  .screens-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 24px;
+    margin-bottom: 24px;
+  }
+  .screen-card {
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    overflow: hidden;
+    background: var(--bg2);
+    transition: transform 0.3s, border-color 0.3s;
+  }
+  .screen-card:hover {
+    transform: translateY(-4px);
+    border-color: var(--border-bright);
+  }
+  .screen-card.full { grid-column: 1 / -1; }
+  .screen-bar {
+    padding: 12px 16px;
+    border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; gap: 8px;
+  }
+  .screen-dot {
+    width: 8px; height: 8px; border-radius: 50%;
+  }
+  .screen-title-bar {
+    flex: 1;
+    height: 6px; border-radius: 3px;
+    background: var(--border);
+    margin: 0 12px;
+  }
+  .screen-content { padding: 28px; }
+  .screen-name {
+    font-family: var(--font-display);
+    font-size: 14px;
+    font-weight: 700;
+    color: #fff;
+    margin-bottom: 6px;
+    letter-spacing: -0.3px;
+  }
+  .screen-desc { font-size: 13px; color: var(--text-muted); margin-bottom: 20px; line-height: 1.6; }
+
+  /* === MOCK UI ELEMENTS === */
+  .mock-progress-bar {
+    background: rgba(79, 143, 255, 0.1);
+    border-radius: 100px;
+    height: 8px;
+    margin-bottom: 8px;
+    overflow: hidden;
+    border: 1px solid rgba(79, 143, 255, 0.2);
+  }
+  .mock-progress-fill {
+    height: 100%;
+    border-radius: 100px;
+    background: linear-gradient(90deg, var(--accent), var(--accent2));
+    box-shadow: 0 0 12px var(--accent);
+  }
+  .mock-tag {
+    display: inline-block;
+    padding: 3px 10px;
+    border-radius: 20px;
+    font-family: var(--font-mono);
+    font-size: 10px;
+    letter-spacing: 0.08em;
+  }
+  .mock-tag.blue { background: rgba(79,143,255,0.12); border: 1px solid rgba(79,143,255,0.25); color: var(--accent); }
+  .mock-tag.green { background: rgba(0,229,192,0.10); border: 1px solid rgba(0,229,192,0.22); color: var(--accent3); }
+  .mock-tag.purple { background: rgba(123,95,255,0.12); border: 1px solid rgba(123,95,255,0.25); color: var(--accent2); }
+  .mock-tag.red { background: rgba(255,107,107,0.10); border: 1px solid rgba(255,107,107,0.22); color: var(--accent4); }
+
+  .mock-row { display: flex; align-items: center; gap: 12px; margin-bottom: 14px; padding: 14px 16px; background: rgba(255,255,255,0.03); border: 1px solid var(--border); border-radius: 12px; }
+  .mock-check { width: 18px; height: 18px; border-radius: 5px; background: linear-gradient(135deg, var(--accent), var(--accent2)); display: flex; align-items: center; justify-content: center; font-size: 10px; flex-shrink: 0; }
+  .mock-check.empty { background: transparent; border: 1.5px solid var(--border-bright); }
+  .mock-row-text { flex: 1; font-size: 13px; color: var(--text-muted); }
+  .mock-row-badge { font-family: var(--font-mono); font-size: 10px; color: var(--text-dim); }
+
+  .mock-stat { text-align: center; padding: 20px; background: rgba(79,143,255,0.06); border: 1px solid var(--border); border-radius: 14px; }
+  .mock-stat-value { font-family: var(--font-display); font-size: 28px; font-weight: 800; background: linear-gradient(135deg, var(--accent), var(--accent2)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+  .mock-stat-label { font-size: 11px; color: var(--text-dim); margin-top: 4px; }
+
+  .cert-preview {
+    background: linear-gradient(135deg, rgba(5,8,16,0.95) 0%, rgba(12,18,38,0.95) 100%);
+    border: 1px solid rgba(79,143,255,0.3);
+    border-radius: 16px;
+    padding: 28px;
+    position: relative;
+    overflow: hidden;
+  }
+  .cert-preview::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(ellipse at 20% 50%, rgba(79,143,255,0.08), transparent 60%),
+                radial-gradient(ellipse at 80% 50%, rgba(123,95,255,0.06), transparent 60%);
+  }
+  .cert-glow-line {
+    height: 3px;
+    background: linear-gradient(90deg, var(--accent), var(--accent2), var(--accent3));
+    border-radius: 2px;
+    margin-bottom: 20px;
+    box-shadow: 0 0 20px rgba(79,143,255,0.5);
+  }
+  .cert-label { font-family: var(--font-mono); font-size: 9px; letter-spacing: 0.2em; text-transform: uppercase; color: var(--text-dim); margin-bottom: 8px; }
+  .cert-name { font-family: var(--font-display); font-size: 20px; font-weight: 800; color: #fff; margin-bottom: 4px; }
+  .cert-course { font-size: 13px; color: var(--text-muted); margin-bottom: 16px; }
+  .cert-id { font-family: var(--font-mono); font-size: 10px; color: rgba(79,143,255,0.5); letter-spacing: 0.1em; }
+
+  /* === COMPONENT SPECS === */
+  .spec-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 16px;
+  }
+  .spec-card {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 24px;
+    transition: border-color 0.2s;
+  }
+  .spec-card:hover { border-color: var(--border-bright); }
+  .spec-card-icon { font-size: 22px; margin-bottom: 16px; }
+  .spec-card-title { font-family: var(--font-display); font-size: 15px; font-weight: 700; color: #fff; margin-bottom: 8px; letter-spacing: -0.3px; }
+  .spec-card-body { font-size: 12.5px; color: var(--text-muted); line-height: 1.7; }
+
+  /* === SPACING SYSTEM === */
+  .spacing-row { display: flex; align-items: flex-end; gap: 16px; margin-bottom: 24px; }
+  .spacing-item { display: flex; flex-direction: column; align-items: center; gap: 8px; }
+  .spacing-box { background: linear-gradient(135deg, rgba(79,143,255,0.15), rgba(123,95,255,0.1)); border: 1px dashed rgba(79,143,255,0.3); border-radius: 4px; }
+  .spacing-label { font-family: var(--font-mono); font-size: 10px; color: var(--text-dim); }
+
+  /* === PAGE FLOW === */
+  .flow-list { display: flex; flex-direction: column; gap: 2px; }
+  .flow-item {
+    display: flex; align-items: flex-start; gap: 20px;
+    padding: 24px 28px;
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: 0;
+    transition: background 0.2s;
+  }
+  .flow-item:first-child { border-radius: 20px 20px 0 0; }
+  .flow-item:last-child { border-radius: 0 0 20px 20px; }
+  .flow-item:hover { background: var(--bg3); }
+  .flow-num {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--accent);
+    min-width: 32px;
+    padding-top: 2px;
+  }
+  .flow-content { flex: 1; }
+  .flow-title { font-family: var(--font-display); font-size: 16px; font-weight: 700; color: #fff; margin-bottom: 6px; letter-spacing: -0.3px; }
+  .flow-desc { font-size: 13.5px; color: var(--text-muted); line-height: 1.65; }
+  .flow-tags { display: flex; gap: 8px; margin-top: 12px; flex-wrap: wrap; }
+
+  /* === GRID SYSTEM === */
+  .grid-demo {
+    position: relative;
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    overflow: hidden;
+    padding: 40px;
+    background: var(--bg2);
+  }
+  .grid-cols { display: flex; gap: 16px; }
+  .grid-col-item {
+    flex: 1;
+    background: rgba(79,143,255,0.07);
+    border: 1px dashed rgba(79,143,255,0.2);
+    border-radius: 8px;
+    height: 80px;
+    display: flex; align-items: center; justify-content: center;
+    font-family: var(--font-mono);
+    font-size: 10px;
+    color: rgba(79,143,255,0.4);
+  }
+
+  /* === INTERACTION STATES === */
+  .states-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+  .state-demo {
+    padding: 20px;
+    border-radius: 14px;
+    display: flex; flex-direction: column; gap: 8px;
+  }
+  .state-label { font-family: var(--font-mono); font-size: 10px; letter-spacing: 0.1em; color: var(--text-dim); text-transform: uppercase; }
+  .state-btn {
+    padding: 10px 20px;
+    border-radius: 10px;
+    font-family: var(--font-display);
+    font-size: 13px;
+    font-weight: 600;
+    text-align: center;
+    border: none;
+    cursor: pointer;
+  }
+
+  /* === MOTION === */
+  .motion-list { display: flex; flex-direction: column; gap: 16px; }
+  .motion-row {
+    display: flex; align-items: center; gap: 24px;
+    padding: 20px 24px;
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+  }
+  .motion-name { min-width: 160px; font-family: var(--font-display); font-size: 14px; font-weight: 600; color: #fff; }
+  .motion-spec { font-family: var(--font-mono); font-size: 12px; color: var(--accent3); min-width: 180px; }
+  .motion-use { font-size: 13px; color: var(--text-muted); flex: 1; }
+  .motion-curve { min-width: 80px; height: 40px; }
+
+  /* === FOOTER === */
+  footer {
+    border-top: 1px solid var(--border);
+    padding: 48px 0;
+    text-align: center;
+  }
+  .footer-logo { font-family: var(--font-display); font-size: 24px; font-weight: 800; letter-spacing: -1px; background: linear-gradient(120deg, #fff, var(--accent)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; margin-bottom: 12px; }
+  .footer-sub { font-family: var(--font-mono); font-size: 11px; color: var(--text-dim); letter-spacing: 0.1em; }
+
+  /* === ANIMATIONS === */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(24px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes fadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+  @keyframes orbFloat {
+    0%, 100% { transform: translateY(-50%) rotate(0deg); }
+    50% { transform: translateY(calc(-50% - 20px)) rotate(3deg); }
+  }
+  @keyframes orb-pulse {
+    0%, 100% { opacity: 0.6; }
+    50% { opacity: 1; }
+  }
+  @keyframes spin-slow { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+  @keyframes spin-rev { from { transform: rotate(360deg); } to { transform: rotate(0deg); } }
+  @keyframes streak { 0% { opacity: 0; transform: scaleX(0); transform-origin: left; } 50% { opacity: 1; transform: scaleX(1); } 100% { opacity: 0; transform: scaleX(1); transform-origin: right; } }
+
+  .reveal {
+    opacity: 0;
+    transform: translateY(30px);
+    transition: opacity 0.7s ease, transform 0.7s ease;
+  }
+  .reveal.visible {
+    opacity: 1;
+    transform: none;
+  }
+</style>
+</head>
+<body>
+
+<canvas id="cosmos"></canvas>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-inner">
+    <div class="nav-logo">EduTrack</div>
+    <ul class="nav-links">
+      <li><a href="#philosophy">Philosophy</a></li>
+      <li><a href="#visual">Visual System</a></li>
+      <li><a href="#screens">Screens</a></li>
+      <li><a href="#components">Components</a></li>
+      <li><a href="#motion">Motion</a></li>
+    </ul>
+    <div class="nav-badge">Design Doc v1.0</div>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="wrapper">
+    <div class="hero-eyebrow">EduTrack — Design Document</div>
+    <h1 class="hero-title">
+      <span class="line1">Learn. Track.</span>
+      <span class="line2">Earn.</span>
+    </h1>
+    <p class="hero-sub">A complete design specification for the EduTrack platform — visual identity, component system, screen architecture, and interaction language.</p>
+    <div class="hero-meta">
+      <div class="hero-meta-item">
+        <span class="hero-meta-label">Version</span>
+        <span class="hero-meta-value">1.0 — Draft</span>
+      </div>
+      <div class="hero-meta-item">
+        <span class="hero-meta-label">Date</span>
+        <span class="hero-meta-value">February 2026</span>
+      </div>
+      <div class="hero-meta-item">
+        <span class="hero-meta-label">Platform</span>
+        <span class="hero-meta-value">Web + Mobile Web</span>
+      </div>
+      <div class="hero-meta-item">
+        <span class="hero-meta-label">Theme</span>
+        <span class="hero-meta-value">Dark Futuristic</span>
+      </div>
+    </div>
+
+    <!-- Floating Orb -->
+    <div class="hero-orb" style="animation: orbFloat 8s ease-in-out infinite 1.3s, fadeIn 1.5s 0.8s forwards;">
+      <svg class="orb-svg" viewBox="0 0 580 580" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <radialGradient id="orbCore" cx="50%" cy="40%" r="50%">
+            <stop offset="0%" stop-color="#7b5fff" stop-opacity="0.9"/>
+            <stop offset="40%" stop-color="#4f8fff" stop-opacity="0.5"/>
+            <stop offset="100%" stop-color="#050810" stop-opacity="0"/>
+          </radialGradient>
+          <radialGradient id="orbGlow" cx="50%" cy="50%" r="50%">
+            <stop offset="0%" stop-color="#4f8fff" stop-opacity="0.15"/>
+            <stop offset="100%" stop-color="#4f8fff" stop-opacity="0"/>
+          </radialGradient>
+          <filter id="blur1">
+            <feGaussianBlur stdDeviation="20"/>
+          </filter>
+          <filter id="blur2">
+            <feGaussianBlur stdDeviation="4"/>
+          </filter>
+          <linearGradient id="ring1" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#4f8fff" stop-opacity="0.8"/>
+            <stop offset="50%" stop-color="#7b5fff" stop-opacity="0.3"/>
+            <stop offset="100%" stop-color="#00e5c0" stop-opacity="0.8"/>
+          </linearGradient>
+          <linearGradient id="ring2" x1="100%" y1="0%" x2="0%" y2="100%">
+            <stop offset="0%" stop-color="#7b5fff" stop-opacity="0.6"/>
+            <stop offset="100%" stop-color="#4f8fff" stop-opacity="0.2"/>
+          </linearGradient>
+        </defs>
+
+        <!-- Outer glow -->
+        <circle cx="290" cy="290" r="260" fill="url(#orbGlow)" filter="url(#blur1)"/>
+
+        <!-- Rings -->
+        <g style="transform-origin:290px 290px; animation: spin-slow 20s linear infinite;">
+          <ellipse cx="290" cy="290" rx="220" ry="60" stroke="url(#ring1)" stroke-width="1.5" fill="none" opacity="0.5"/>
+        </g>
+        <g style="transform-origin:290px 290px; animation: spin-rev 15s linear infinite;">
+          <ellipse cx="290" cy="290" rx="180" ry="180" stroke="url(#ring2)" stroke-width="1" fill="none" stroke-dasharray="8 12" opacity="0.4"/>
+        </g>
+        <g style="transform-origin:290px 290px; animation: spin-slow 30s linear infinite;">
+          <ellipse cx="290" cy="290" rx="240" ry="100" stroke="#00e5c0" stroke-width="0.8" fill="none" opacity="0.2" stroke-dasharray="4 20"/>
+        </g>
+
+        <!-- Core sphere -->
+        <circle cx="290" cy="270" r="140" fill="url(#orbCore)"/>
+        <circle cx="290" cy="270" r="140" stroke="rgba(79,143,255,0.3)" stroke-width="1" fill="none"/>
+
+        <!-- Inner highlight -->
+        <ellipse cx="255" cy="235" rx="50" ry="35" fill="rgba(255,255,255,0.12)" filter="url(#blur2)"/>
+
+        <!-- Floating nodes -->
+        <circle cx="110" cy="160" r="5" fill="#4f8fff" opacity="0.8" style="animation: orb-pulse 3s ease-in-out infinite;"/>
+        <circle cx="460" cy="200" r="3" fill="#00e5c0" opacity="0.7" style="animation: orb-pulse 4s ease-in-out infinite 1s;"/>
+        <circle cx="150" cy="380" r="4" fill="#7b5fff" opacity="0.6" style="animation: orb-pulse 5s ease-in-out infinite 0.5s;"/>
+        <circle cx="430" cy="380" r="6" fill="#4f8fff" opacity="0.5" style="animation: orb-pulse 3.5s ease-in-out infinite 2s;"/>
+        <circle cx="290" cy="100" r="3" fill="#00e5c0" opacity="0.8" style="animation: orb-pulse 4.5s ease-in-out infinite 0.8s;"/>
+
+        <!-- Connector lines -->
+        <line x1="110" y1="160" x2="200" y2="200" stroke="rgba(79,143,255,0.2)" stroke-width="1"/>
+        <line x1="460" y1="200" x2="380" y2="215" stroke="rgba(0,229,192,0.2)" stroke-width="1"/>
+        <line x1="290" y1="100" x2="290" y2="140" stroke="rgba(0,229,192,0.2)" stroke-width="1"/>
+
+        <!-- Progress arc suggestion -->
+        <path d="M 150 290 A 140 140 0 1 1 430 290" stroke="rgba(79,143,255,0.15)" stroke-width="1" fill="none"/>
+        <path d="M 150 290 A 140 140 0 0 1 370 200" stroke="rgba(0,229,192,0.4)" stroke-width="2" fill="none" stroke-linecap="round"/>
+        <circle cx="370" cy="200" r="5" fill="#00e5c0" opacity="0.9"/>
+
+        <!-- Cert badge icon -->
+        <g transform="translate(252, 240)">
+          <circle r="28" fill="rgba(79,143,255,0.15)" stroke="rgba(79,143,255,0.4)" stroke-width="1.5"/>
+          <text y="8" text-anchor="middle" font-size="22" fill="white" opacity="0.9">🎓</text>
+        </g>
+      </svg>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- DESIGN PHILOSOPHY -->
+<section id="philosophy">
+  <div class="wrapper">
+    <div class="section-label">01 — Philosophy</div>
+    <h2 class="section-title reveal">Design Principles</h2>
+    <p class="section-desc reveal">EduTrack's visual language is built on six core principles that shape every pixel — from micro-interactions to page architecture.</p>
+
+    <div class="philosophy-grid reveal">
+      <div class="phil-card">
+        <div class="phil-num">01</div>
+        <div class="phil-icon">◈</div>
+        <div class="phil-heading">Dark as Foundation</div>
+        <div class="phil-body">Deep space navy (#050810) as the canvas. Learning is focused work — the interface recedes so content commands attention. Light emanates from content, not from the background.</div>
+      </div>
+      <div class="phil-card">
+        <div class="phil-num">02</div>
+        <div class="phil-icon">◎</div>
+        <div class="phil-heading">Progress Is Luminous</div>
+        <div class="phil-body">Completion and achievement states glow. Progress bars emit light. Certificates radiate. The visual metaphor — brightness correlates with progress — is consistent and rewarding.</div>
+      </div>
+      <div class="phil-card">
+        <div class="phil-num">03</div>
+        <div class="phil-icon">⬡</div>
+        <div class="phil-heading">Precision Typography</div>
+        <div class="phil-body">Syne for display — geometric, unapologetically modern. DM Sans for body — refined and readable at small sizes. JetBrains Mono for all data, IDs, and technical labels.</div>
+      </div>
+      <div class="phil-card">
+        <div class="phil-num">04</div>
+        <div class="phil-icon">⟡</div>
+        <div class="phil-heading">Depth Through Layers</div>
+        <div class="phil-body">Three z-axis levels: background particles, main content surfaces (semi-transparent), and elevated interactive elements. Blur and translucency create depth without complexity.</div>
+      </div>
+      <div class="phil-card">
+        <div class="phil-num">05</div>
+        <div class="phil-icon">⊕</div>
+        <div class="phil-heading">Momentum, Not Decoration</div>
+        <div class="phil-body">Every animation serves orientation. Progress bar fills inform. Streak counters pulse to celebrate. Certificate reveals create ceremony. No motion purely for spectacle.</div>
+      </div>
+      <div class="phil-card">
+        <div class="phil-num">06</div>
+        <div class="phil-icon">◬</div>
+        <div class="phil-heading">Earned Complexity</div>
+        <div class="phil-body">The homepage is sparse. As learners engage — more courses, more certificates, more streaks — the interface becomes denser and richer. The UI evolves with the learner.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- VISUAL SYSTEM -->
+<section id="visual">
+  <div class="wrapper">
+    <div class="section-label">02 — Visual System</div>
+    <h2 class="section-title reveal">Color & Typography</h2>
+
+    <!-- Colors -->
+    <div class="reveal" style="margin-bottom: 64px;">
+      <h3 style="font-family: var(--font-display); font-size: 20px; font-weight: 700; color: #fff; margin-bottom: 8px; letter-spacing: -0.5px;">Color Palette</h3>
+      <p style="font-size: 14px; color: var(--text-muted); margin-bottom: 28px;">The palette is built around deep space backgrounds, a primary electric blue accent, and supporting semantic accents.</p>
+
+      <div class="palette-row">
+        <div class="swatch" style="background: linear-gradient(135deg, rgba(5,8,16,0.5), rgba(8,13,26,0.5));">
+          <div class="swatch-color" style="background: #050810; color: #050810;"></div>
+          <div class="swatch-name">Space</div>
+          <div class="swatch-hex">#050810</div>
+          <div class="swatch-role">Primary background</div>
+        </div>
+        <div class="swatch" style="background: linear-gradient(135deg, rgba(12,18,38,0.5), rgba(8,13,26,0.5));">
+          <div class="swatch-color" style="background: #0c1225; color: #0c1225;"></div>
+          <div class="swatch-name">Nebula</div>
+          <div class="swatch-hex">#0c1225</div>
+          <div class="swatch-role">Card surfaces</div>
+        </div>
+        <div class="swatch" style="background: linear-gradient(135deg, rgba(79,143,255,0.1), rgba(12,18,38,0.5));">
+          <div class="swatch-color" style="background: #4f8fff; color: #4f8fff; box-shadow: 0 0 20px #4f8fff;"></div>
+          <div class="swatch-name">Electric Blue</div>
+          <div class="swatch-hex">#4F8FFF</div>
+          <div class="swatch-role">Primary accent</div>
+        </div>
+        <div class="swatch" style="background: linear-gradient(135deg, rgba(123,95,255,0.1), rgba(12,18,38,0.5));">
+          <div class="swatch-color" style="background: #7b5fff; color: #7b5fff; box-shadow: 0 0 20px #7b5fff;"></div>
+          <div class="swatch-name">Violet</div>
+          <div class="swatch-hex">#7B5FFF</div>
+          <div class="swatch-role">Secondary accent / gradients</div>
+        </div>
+        <div class="swatch" style="background: linear-gradient(135deg, rgba(0,229,192,0.08), rgba(12,18,38,0.5));">
+          <div class="swatch-color" style="background: #00e5c0; color: #00e5c0; box-shadow: 0 0 20px #00e5c0;"></div>
+          <div class="swatch-name">Cyan</div>
+          <div class="swatch-hex">#00E5C0</div>
+          <div class="swatch-role">Success / completion</div>
+        </div>
+        <div class="swatch" style="background: linear-gradient(135deg, rgba(255,107,107,0.08), rgba(12,18,38,0.5));">
+          <div class="swatch-color" style="background: #ff6b6b; color: #ff6b6b; box-shadow: 0 0 20px #ff6b6b;"></div>
+          <div class="swatch-name">Coral</div>
+          <div class="swatch-hex">#FF6B6B</div>
+          <div class="swatch-role">Alerts / streak danger</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Typography -->
+    <div class="reveal">
+      <h3 style="font-family: var(--font-display); font-size: 20px; font-weight: 700; color: #fff; margin-bottom: 8px; letter-spacing: -0.5px;">Type Scale</h3>
+      <p style="font-size: 14px; color: var(--text-muted); margin-bottom: 28px;">Three typefaces, each with a defined role. Never mix roles.</p>
+      <div class="type-demo">
+        <div class="type-row">
+          <div class="type-meta">
+            <div class="type-meta-label">Style</div>
+            <div class="type-meta-spec">Hero</div>
+            <div class="type-meta-spec" style="margin-top:6px; font-size:10px; color: var(--text-dim);">Syne / 800<br/>96px / -3px</div>
+          </div>
+          <div class="type-preview"><div class="t-hero">Track.</div></div>
+        </div>
+        <div class="type-row">
+          <div class="type-meta">
+            <div class="type-meta-label">Style</div>
+            <div class="type-meta-spec">Heading 1</div>
+            <div class="type-meta-spec" style="margin-top:6px; font-size:10px; color: var(--text-dim);">Syne / 800<br/>40px / -1.5px</div>
+          </div>
+          <div class="type-preview"><div class="t-h1">Your Courses</div></div>
+        </div>
+        <div class="type-row">
+          <div class="type-meta">
+            <div class="type-meta-label">Style</div>
+            <div class="type-meta-spec">Heading 2</div>
+            <div class="type-meta-spec" style="margin-top:6px; font-size:10px; color: var(--text-dim);">Syne / 700<br/>28px / -0.8px</div>
+          </div>
+          <div class="type-preview"><div class="t-h2">CS50: Introduction to Computer Science</div></div>
+        </div>
+        <div class="type-row">
+          <div class="type-meta">
+            <div class="type-meta-label">Style</div>
+            <div class="type-meta-spec">Heading 3</div>
+            <div class="type-meta-spec" style="margin-top:6px; font-size:10px; color: var(--text-dim);">Syne / 600<br/>20px / -0.4px</div>
+          </div>
+          <div class="type-preview"><div class="t-h3">Week 1 — Introduction to Scratch</div></div>
+        </div>
+        <div class="type-row">
+          <div class="type-meta">
+            <div class="type-meta-label">Style</div>
+            <div class="type-meta-spec">Body</div>
+            <div class="type-meta-spec" style="margin-top:6px; font-size:10px; color: var(--text-dim);">DM Sans / 300<br/>16px / 1.8lh</div>
+          </div>
+          <div class="type-preview"><div class="t-body">Learn C, Python, SQL, and more. No experience required. This course covers algorithms, data structures, web development, and more through a series of challenging but satisfying problem sets.</div></div>
+        </div>
+        <div class="type-row">
+          <div class="type-meta">
+            <div class="type-meta-label">Style</div>
+            <div class="type-meta-spec">Label</div>
+            <div class="type-meta-spec" style="margin-top:6px; font-size:10px; color: var(--text-dim);">Mono / 10px<br/>+0.15em tracked</div>
+          </div>
+          <div class="type-preview"><div class="t-label">Course Progress — 14 of 25 Lectures</div></div>
+        </div>
+        <div class="type-row">
+          <div class="type-meta">
+            <div class="type-meta-label">Style</div>
+            <div class="type-meta-spec">Data / ID</div>
+            <div class="type-meta-spec" style="margin-top:6px; font-size:10px; color: var(--text-dim);">JetBrains Mono<br/>13px / 400</div>
+          </div>
+          <div class="type-preview"><div class="t-mono">CERT-2026-ET-00421-CS50X · Issued Feb 25 2026</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- SCREENS -->
+<section id="screens">
+  <div class="wrapper">
+    <div class="section-label">03 — Screens</div>
+    <h2 class="section-title reveal">Key Screens</h2>
+    <p class="section-desc reveal">Six primary screens form the core experience. Each is designed to serve a single primary action.</p>
+
+    <div class="screens-grid reveal">
+      <!-- Home / Catalog -->
+      <div class="screen-card">
+        <div class="screen-bar">
+          <div class="screen-dot" style="background:#ff6b6b;"></div>
+          <div class="screen-dot" style="background:#ffd166;"></div>
+          <div class="screen-dot" style="background:#00e5c0;"></div>
+          <div class="screen-title-bar"></div>
+          <span style="font-family:var(--font-mono); font-size:10px; color:var(--text-dim);">edutrack.io</span>
+        </div>
+        <div class="screen-content">
+          <div class="screen-name">01 — Course Catalog</div>
+          <div class="screen-desc">Browse and discover curated CS playlists. Filter by domain, difficulty, and duration. Course cards show thumbnail, progress (if enrolled), rating, and estimated hours.</div>
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:14px;">
+            <div style="background:rgba(79,143,255,0.06); border:1px solid var(--border); border-radius:12px; padding:14px;">
+              <div style="font-family:var(--font-display); font-size:13px; font-weight:700; color:#fff; margin-bottom:6px;">CS50x</div>
+              <div class="mock-progress-bar"><div class="mock-progress-fill" style="width:56%;"></div></div>
+              <div style="display:flex; justify-content:space-between; margin-top:4px;"><span class="mock-tag blue">CS Fundamentals</span><span style="font-family:var(--font-mono); font-size:10px; color:var(--text-dim);">56%</span></div>
+            </div>
+            <div style="background:rgba(79,143,255,0.06); border:1px solid var(--border); border-radius:12px; padding:14px;">
+              <div style="font-family:var(--font-display); font-size:13px; font-weight:700; color:#fff; margin-bottom:6px;">Python Full Course</div>
+              <div class="mock-progress-bar"><div class="mock-progress-fill" style="width:0%;"></div></div>
+              <div style="display:flex; justify-content:space-between; margin-top:4px;"><span class="mock-tag purple">Programming</span><span style="font-family:var(--font-mono); font-size:10px; color:var(--text-dim);">New</span></div>
+            </div>
+          </div>
+          <div style="display:flex; gap:8px;">
+            <span class="mock-tag blue">All</span>
+            <span class="mock-tag green">Beginner</span>
+            <span class="mock-tag purple">Intermediate</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Course Detail -->
+      <div class="screen-card">
+        <div class="screen-bar">
+          <div class="screen-dot" style="background:#ff6b6b;"></div>
+          <div class="screen-dot" style="background:#ffd166;"></div>
+          <div class="screen-dot" style="background:#00e5c0;"></div>
+          <div class="screen-title-bar"></div>
+          <span style="font-family:var(--font-mono); font-size:10px; color:var(--text-dim);">Course Detail</span>
+        </div>
+        <div class="screen-content">
+          <div class="screen-name">02 — Course Detail & Checklist</div>
+          <div class="screen-desc">Full course view with lecture list, embedded YouTube player, and video-by-video progress checklist. Large progress bar anchors the top of the page.</div>
+          <div style="margin-bottom:14px;">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+              <span style="font-family:var(--font-display); font-size:13px; font-weight:700; color:#fff;">CS50x Progress</span>
+              <span style="font-family:var(--font-mono); font-size:11px; color:var(--accent);">14 / 25</span>
+            </div>
+            <div class="mock-progress-bar" style="height:12px;"><div class="mock-progress-fill" style="width:56%;"></div></div>
+          </div>
+          <div class="mock-row"><div class="mock-check">✓</div><div class="mock-row-text">Lecture 0 — Scratch</div><div class="mock-row-badge">52min</div></div>
+          <div class="mock-row"><div class="mock-check">✓</div><div class="mock-row-text">Lecture 1 — C</div><div class="mock-row-badge">1h 42min</div></div>
+          <div class="mock-row"><div class="mock-check empty"></div><div class="mock-row-text" style="color:var(--text-dim);">Lecture 2 — Arrays</div><div class="mock-row-badge">1h 18min</div></div>
+        </div>
+      </div>
+
+      <!-- Dashboard -->
+      <div class="screen-card full">
+        <div class="screen-bar">
+          <div class="screen-dot" style="background:#ff6b6b;"></div>
+          <div class="screen-dot" style="background:#ffd166;"></div>
+          <div class="screen-dot" style="background:#00e5c0;"></div>
+          <div class="screen-title-bar"></div>
+          <span style="font-family:var(--font-mono); font-size:10px; color:var(--text-dim);">Dashboard — /me</span>
+        </div>
+        <div class="screen-content">
+          <div class="screen-name">03 — Learner Dashboard</div>
+          <div class="screen-desc">Personal command center. Stats, enrolled courses, streak, recent activity, and quick-access to certificates. The most data-dense screen — designed for returning users.</div>
+          <div style="display:grid; grid-template-columns:repeat(4,1fr); gap:12px; margin-bottom:20px;">
+            <div class="mock-stat"><div class="mock-stat-value">14</div><div class="mock-stat-label">Day Streak 🔥</div></div>
+            <div class="mock-stat" style="background:rgba(0,229,192,0.06);"><div class="mock-stat-value" style="background:linear-gradient(135deg,var(--accent3),var(--accent));">3</div><div class="mock-stat-label">Certificates</div></div>
+            <div class="mock-stat" style="background:rgba(123,95,255,0.06);"><div class="mock-stat-value" style="background:linear-gradient(135deg,var(--accent2),var(--accent));">5</div><div class="mock-stat-label">Active Courses</div></div>
+            <div class="mock-stat"><div class="mock-stat-value">62h</div><div class="mock-stat-label">Total Study Time</div></div>
+          </div>
+          <div style="display:grid; grid-template-columns:2fr 1fr; gap:12px;">
+            <div>
+              <div style="font-family:var(--font-mono); font-size:10px; color:var(--text-dim); margin-bottom:12px; letter-spacing:0.1em;">ACTIVE COURSES</div>
+              <div class="mock-row" style="margin-bottom:8px;"><div style="width:10px; height:10px; border-radius:50%; background:var(--accent); flex-shrink:0;"></div><div class="mock-row-text">CS50x — Introduction to CS</div><div class="mock-row-badge">56%</div></div>
+              <div class="mock-row" style="margin-bottom:8px;"><div style="width:10px; height:10px; border-radius:50%; background:var(--accent2); flex-shrink:0;"></div><div class="mock-row-text">Data Structures & Algorithms</div><div class="mock-row-badge">23%</div></div>
+              <div class="mock-row"><div style="width:10px; height:10px; border-radius:50%; background:var(--accent3); flex-shrink:0;"></div><div class="mock-row-text">JavaScript Full Course</div><div class="mock-row-badge">91%</div></div>
+            </div>
+            <div>
+              <div style="font-family:var(--font-mono); font-size:10px; color:var(--text-dim); margin-bottom:12px; letter-spacing:0.1em;">CERTIFICATES</div>
+              <div style="display:flex; flex-direction:column; gap:8px;">
+                <div style="padding:12px; background:rgba(0,229,192,0.06); border:1px solid rgba(0,229,192,0.2); border-radius:10px; font-size:12px; color:var(--accent3);">🎓 Python Full Course</div>
+                <div style="padding:12px; background:rgba(79,143,255,0.06); border:1px solid var(--border); border-radius:10px; font-size:12px; color:var(--accent);">🎓 SQL for Beginners</div>
+                <div style="padding:12px; background:rgba(123,95,255,0.06); border:1px solid var(--border); border-radius:10px; font-size:12px; color:var(--accent2);">🎓 Linux Command Line</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Certificate -->
+      <div class="screen-card">
+        <div class="screen-bar">
+          <div class="screen-dot" style="background:#ff6b6b;"></div>
+          <div class="screen-dot" style="background:#ffd166;"></div>
+          <div class="screen-dot" style="background:#00e5c0;"></div>
+          <div class="screen-title-bar"></div>
+          <span style="font-family:var(--font-mono); font-size:10px; color:var(--text-dim);">Certificate View</span>
+        </div>
+        <div class="screen-content">
+          <div class="screen-name">04 — Certificate</div>
+          <div class="screen-desc">Full-page certificate view on completion. Downloadable PDF, LinkedIn share button, and public verification URL. Designed to feel ceremonial and earned.</div>
+          <div class="cert-preview">
+            <div class="cert-glow-line"></div>
+            <div class="cert-label">Certificate of Completion</div>
+            <div class="cert-name">Alex Johnson</div>
+            <div class="cert-course">has successfully completed</div>
+            <div style="font-family:var(--font-display); font-size:18px; font-weight:800; color:#fff; margin-bottom:16px; letter-spacing:-0.5px;">CS50x: Introduction to Computer Science</div>
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+              <div class="cert-id">CERT-ET-2026-00421-CS50X</div>
+              <div style="display:flex; gap:8px;">
+                <span class="mock-tag green">Verified</span>
+              </div>
+            </div>
+          </div>
+          <div style="display:flex; gap:10px; margin-top:14px;">
+            <div style="flex:1; padding:10px; background:rgba(79,143,255,0.1); border:1px solid rgba(79,143,255,0.25); border-radius:10px; text-align:center; font-size:12px; font-weight:600; color:var(--accent); cursor:pointer;">⬇ Download PDF</div>
+            <div style="flex:1; padding:10px; background:rgba(0,119,181,0.1); border:1px solid rgba(0,119,181,0.25); border-radius:10px; text-align:center; font-size:12px; font-weight:600; color:#0077b5; cursor:pointer;">in Add to LinkedIn</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Profile -->
+      <div class="screen-card">
+        <div class="screen-bar">
+          <div class="screen-dot" style="background:#ff6b6b;"></div>
+          <div class="screen-dot" style="background:#ffd166;"></div>
+          <div class="screen-dot" style="background:#00e5c0;"></div>
+          <div class="screen-title-bar"></div>
+          <span style="font-family:var(--font-mono); font-size:10px; color:var(--text-dim);">Public Profile</span>
+        </div>
+        <div class="screen-content">
+          <div class="screen-name">05 — Public Profile</div>
+          <div class="screen-desc">Shareable profile page showcasing certificates, stats, and in-progress courses. Designed to be portfolio-ready and employer-legible at a glance.</div>
+          <div style="display:flex; align-items:center; gap:16px; margin-bottom:20px; padding:16px; background:rgba(255,255,255,0.03); border:1px solid var(--border); border-radius:14px;">
+            <div style="width:48px; height:48px; border-radius:50%; background:linear-gradient(135deg,var(--accent),var(--accent2)); display:flex; align-items:center; justify-content:center; font-family:var(--font-display); font-weight:800; font-size:20px;">A</div>
+            <div>
+              <div style="font-family:var(--font-display); font-size:16px; font-weight:700; color:#fff;">Alex Johnson</div>
+              <div style="font-size:12px; color:var(--text-dim);">edutrack.io/@alexj</div>
+            </div>
+            <div style="margin-left:auto; display:flex; gap:24px; text-align:center;">
+              <div><div style="font-family:var(--font-display); font-weight:800; color:var(--accent);">3</div><div style="font-size:11px; color:var(--text-dim);">Certs</div></div>
+              <div><div style="font-family:var(--font-display); font-weight:800; color:var(--accent3);">14</div><div style="font-size:11px; color:var(--text-dim);">Streak</div></div>
+              <div><div style="font-family:var(--font-display); font-weight:800; color:var(--accent2);">62h</div><div style="font-size:11px; color:var(--text-dim);">Study</div></div>
+            </div>
+          </div>
+          <div style="font-family:var(--font-mono); font-size:10px; color:var(--text-dim); margin-bottom:10px; letter-spacing:0.1em;">CERTIFICATES EARNED</div>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <span class="mock-tag green">🎓 Python</span>
+            <span class="mock-tag blue">🎓 SQL</span>
+            <span class="mock-tag purple">🎓 Linux</span>
+            <span class="mock-tag red">In progress: CS50x</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- PAGE FLOW -->
+<section>
+  <div class="wrapper">
+    <div class="section-label">04 — Information Architecture</div>
+    <h2 class="section-title reveal">User Journey</h2>
+    <p class="section-desc reveal">The primary learner flow — from first visit to verified certificate — must be achievable in a single session for any course under 2 hours.</p>
+
+    <div class="flow-list reveal">
+      <div class="flow-item">
+        <div class="flow-num">01</div>
+        <div class="flow-content">
+          <div class="flow-title">Land → Discover</div>
+          <div class="flow-desc">Visitor arrives at homepage. Hero communicates value in under 5 seconds: "Free CS courses. Track your progress. Earn certificates." Course catalog is immediately visible below the fold without signing up.</div>
+          <div class="flow-tags"><span class="mock-tag blue">Homepage</span><span class="mock-tag green">No auth required</span></div>
+        </div>
+      </div>
+      <div class="flow-item">
+        <div class="flow-num">02</div>
+        <div class="flow-content">
+          <div class="flow-title">Browse → Select Course</div>
+          <div class="flow-desc">User filters by domain or difficulty. Clicks course card to view detail page. Course detail shows all lectures, total duration, and a prominent "Enroll & Start Tracking" CTA.</div>
+          <div class="flow-tags"><span class="mock-tag blue">Catalog</span><span class="mock-tag blue">Course Detail</span></div>
+        </div>
+      </div>
+      <div class="flow-item">
+        <div class="flow-num">03</div>
+        <div class="flow-content">
+          <div class="flow-title">Enroll → Auth Gate</div>
+          <div class="flow-desc">Clicking "Enroll" prompts sign up or log in if not authenticated. Single-step Google OAuth is the primary path. Progress cannot be saved without an account — but browsing is always free.</div>
+          <div class="flow-tags"><span class="mock-tag purple">Auth</span><span class="mock-tag green">Google OAuth</span></div>
+        </div>
+      </div>
+      <div class="flow-item">
+        <div class="flow-num">04</div>
+        <div class="flow-content">
+          <div class="flow-title">Watch → Mark Complete</div>
+          <div class="flow-desc">Learner watches video on YouTube (opens in new tab or embedded player). Returns to EduTrack and checks the video off the list. Progress bar updates in real time. Streak counter tracks daily activity.</div>
+          <div class="flow-tags"><span class="mock-tag blue">Course Detail</span><span class="mock-tag green">YouTube Embed</span><span class="mock-tag purple">Streak</span></div>
+        </div>
+      </div>
+      <div class="flow-item">
+        <div class="flow-num">05</div>
+        <div class="flow-content">
+          <div class="flow-title">Complete → Celebrate</div>
+          <div class="flow-desc">Marking the final video triggers the completion ceremony: full-screen animation, confetti, certificate generated and displayed. Learner is invited to share immediately or find their next course.</div>
+          <div class="flow-tags"><span class="mock-tag green">Certificate</span><span class="mock-tag blue">Share</span><span class="mock-tag purple">Next Course CTA</span></div>
+        </div>
+      </div>
+      <div class="flow-item">
+        <div class="flow-num">06</div>
+        <div class="flow-content">
+          <div class="flow-title">Share → Verify</div>
+          <div class="flow-desc">Certificate is downloadable as PDF and sharable to LinkedIn. Each certificate has a unique public URL (edutrack.io/cert/CERT-ET-2026-00421) that any employer can verify in one click.</div>
+          <div class="flow-tags"><span class="mock-tag blue">LinkedIn</span><span class="mock-tag green">Public Verification URL</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- COMPONENTS -->
+<section id="components">
+  <div class="wrapper">
+    <div class="section-label">05 — Components</div>
+    <h2 class="section-title reveal">Component Library</h2>
+    <p class="section-desc reveal">All interactive elements follow a consistent design language: dark surface, glowing borders on hover, and accent-colored active states.</p>
+
+    <div class="spec-grid reveal" style="margin-bottom:40px;">
+      <div class="spec-card">
+        <div class="spec-card-icon">▬</div>
+        <div class="spec-card-title">Progress Bar</div>
+        <div class="spec-card-body">Height: 8px (standard), 12px (hero). Fill: linear-gradient(accent → accent2). Glow: box-shadow 0 0 12px accent. Background: accent at 10% opacity. Always shows percentage label inline.</div>
+      </div>
+      <div class="spec-card">
+        <div class="spec-card-icon">▣</div>
+        <div class="spec-card-title">Course Card</div>
+        <div class="spec-card-body">Background: bg2. Border: border (default), border-bright on hover. Border-radius: 20px. Contains: thumbnail (16:9), title, channel, tags, progress bar (if enrolled), rating stars.</div>
+      </div>
+      <div class="spec-card">
+        <div class="spec-card-icon">☑</div>
+        <div class="spec-card-title">Video Checklist</div>
+        <div class="spec-card-body">Checkbox: 18×18px, 5px border-radius. Checked state: gradient fill + checkmark icon. Row hover: bg3. Complete rows render at reduced opacity to visually separate from remaining lectures.</div>
+      </div>
+      <div class="spec-card">
+        <div class="spec-card-icon">⟁</div>
+        <div class="spec-card-title">Streak Counter</div>
+        <div class="spec-card-body">Fire emoji + number. Active streak glows in orange (#FF8C42). Broken streak shown in muted coral. Milestone streaks (7, 30, 100 days) trigger animated badge overlay.</div>
+      </div>
+      <div class="spec-card">
+        <div class="spec-card-icon">◎</div>
+        <div class="spec-card-title">Buttons</div>
+        <div class="spec-card-body">Primary: gradient fill (accent→accent2), white text, 12px radius. Secondary: transparent + border-bright. Ghost: transparent + dim text. All buttons: 44px min height (touch target compliance).</div>
+      </div>
+      <div class="spec-card">
+        <div class="spec-card-icon">⬡</div>
+        <div class="spec-card-title">Tags / Badges</div>
+        <div class="spec-card-body">Four semantic variants: blue (info/category), green (success/complete), purple (in-progress/feature), red (alert/danger). All use mono font, 10px, +0.08em tracking. Pill shape: 20px radius.</div>
+      </div>
+      <div class="spec-card">
+        <div class="spec-card-icon">☰</div>
+        <div class="spec-card-title">Navigation</div>
+        <div class="spec-card-body">Fixed top nav. Backdrop blur: 24px. Height: 64px. Logo left, links center, actions right. Mobile: hamburger with slide-in drawer from right. Active link: accent color + underline.</div>
+      </div>
+      <div class="spec-card">
+        <div class="spec-card-icon">🎓</div>
+        <div class="spec-card-title">Certificate Card</div>
+        <div class="spec-card-body">Dark surface with gradient top border. Unique glow-line accent in brand colors. Learner name in H2, course in body. ID in mono font. Verified badge in accent3. Downloadable and shareable.</div>
+      </div>
+    </div>
+
+    <!-- Button States -->
+    <div class="reveal">
+      <h3 style="font-family:var(--font-display); font-size:20px; font-weight:700; color:#fff; margin-bottom:24px; letter-spacing:-0.5px;">Button States</h3>
+      <div class="states-grid">
+        <div class="state-demo" style="background:rgba(79,143,255,0.05); border:1px solid var(--border); border-radius:14px;">
+          <div class="state-label">Default</div>
+          <button class="state-btn" style="background:linear-gradient(135deg,#4f8fff,#7b5fff); color:#fff;">Enroll Now</button>
+        </div>
+        <div class="state-demo" style="background:rgba(79,143,255,0.08); border:1px solid rgba(79,143,255,0.3); border-radius:14px;">
+          <div class="state-label">Hover</div>
+          <button class="state-btn" style="background:linear-gradient(135deg,#6a9fff,#9b7fff); color:#fff; box-shadow:0 4px 24px rgba(79,143,255,0.4);">Enroll Now</button>
+        </div>
+        <div class="state-demo" style="background:rgba(79,143,255,0.04); border:1px solid var(--border); border-radius:14px;">
+          <div class="state-label">Secondary</div>
+          <button class="state-btn" style="background:transparent; color:var(--accent); border:1.5px solid rgba(79,143,255,0.4);">View Course</button>
+        </div>
+        <div class="state-demo" style="background:rgba(79,143,255,0.04); border:1px solid var(--border); border-radius:14px;">
+          <div class="state-label">Disabled</div>
+          <button class="state-btn" style="background:rgba(255,255,255,0.04); color:var(--text-dim); cursor:not-allowed;">In Progress</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- SPACING SYSTEM -->
+<section>
+  <div class="wrapper">
+    <div class="section-label">06 — Spacing & Grid</div>
+    <h2 class="section-title reveal">Layout System</h2>
+
+    <div class="reveal" style="margin-bottom:48px;">
+      <h3 style="font-family:var(--font-display); font-size:18px; font-weight:700; color:#fff; margin-bottom:20px; letter-spacing:-0.4px;">Spacing Scale (base: 8px)</h3>
+      <div class="spacing-row">
+        <div class="spacing-item"><div class="spacing-box" style="width:8px; height:8px;"></div><div class="spacing-label">4</div></div>
+        <div class="spacing-item"><div class="spacing-box" style="width:8px; height:16px;"></div><div class="spacing-label">8</div></div>
+        <div class="spacing-item"><div class="spacing-box" style="width:16px; height:16px;"></div><div class="spacing-label">12</div></div>
+        <div class="spacing-item"><div class="spacing-box" style="width:24px; height:24px;"></div><div class="spacing-label">16</div></div>
+        <div class="spacing-item"><div class="spacing-box" style="width:40px; height:40px;"></div><div class="spacing-label">24</div></div>
+        <div class="spacing-item"><div class="spacing-box" style="width:56px; height:56px;"></div><div class="spacing-label">32</div></div>
+        <div class="spacing-item"><div class="spacing-box" style="width:80px; height:80px;"></div><div class="spacing-label">48</div></div>
+        <div class="spacing-item"><div class="spacing-box" style="width:120px; height:120px;"></div><div class="spacing-label">64</div></div>
+      </div>
+    </div>
+
+    <div class="reveal">
+      <h3 style="font-family:var(--font-display); font-size:18px; font-weight:700; color:#fff; margin-bottom:20px; letter-spacing:-0.4px;">12-Column Grid — 1160px max-width, 40px gutters</h3>
+      <div class="grid-demo">
+        <div class="grid-cols">
+          <div class="grid-col-item">1</div>
+          <div class="grid-col-item">2</div>
+          <div class="grid-col-item">3</div>
+          <div class="grid-col-item">4</div>
+          <div class="grid-col-item">5</div>
+          <div class="grid-col-item">6</div>
+          <div class="grid-col-item">7</div>
+          <div class="grid-col-item">8</div>
+          <div class="grid-col-item">9</div>
+          <div class="grid-col-item">10</div>
+          <div class="grid-col-item">11</div>
+          <div class="grid-col-item">12</div>
+        </div>
+        <div style="margin-top:16px; display:grid; grid-template-columns:repeat(3,1fr); gap:16px;">
+          <div style="background:rgba(79,143,255,0.07); border:1px dashed rgba(79,143,255,0.2); border-radius:8px; height:40px; display:flex; align-items:center; justify-content:center; font-family:var(--font-mono); font-size:10px; color:rgba(79,143,255,0.4);">4 col</div>
+          <div style="background:rgba(79,143,255,0.07); border:1px dashed rgba(79,143,255,0.2); border-radius:8px; height:40px; display:flex; align-items:center; justify-content:center; font-family:var(--font-mono); font-size:10px; color:rgba(79,143,255,0.4);">4 col</div>
+          <div style="background:rgba(79,143,255,0.07); border:1px dashed rgba(79,143,255,0.2); border-radius:8px; height:40px; display:flex; align-items:center; justify-content:center; font-family:var(--font-mono); font-size:10px; color:rgba(79,143,255,0.4);">4 col</div>
+        </div>
+        <div style="margin-top:8px; display:grid; grid-template-columns:2fr 1fr; gap:16px;">
+          <div style="background:rgba(0,229,192,0.06); border:1px dashed rgba(0,229,192,0.2); border-radius:8px; height:40px; display:flex; align-items:center; justify-content:center; font-family:var(--font-mono); font-size:10px; color:rgba(0,229,192,0.4);">8 col — main content</div>
+          <div style="background:rgba(123,95,255,0.07); border:1px dashed rgba(123,95,255,0.2); border-radius:8px; height:40px; display:flex; align-items:center; justify-content:center; font-family:var(--font-mono); font-size:10px; color:rgba(123,95,255,0.4);">4 col — sidebar</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- MOTION -->
+<section id="motion">
+  <div class="wrapper">
+    <div class="section-label">07 — Motion</div>
+    <h2 class="section-title reveal">Motion Language</h2>
+    <p class="section-desc reveal">All animations follow three rules: purposeful, snappy, and consistent. Duration never exceeds 600ms for UI interactions.</p>
+
+    <div class="motion-list reveal">
+      <div class="motion-row">
+        <div class="motion-name">Page Load</div>
+        <div class="motion-spec">0.8s / ease-out / stagger 150ms</div>
+        <div class="motion-use">Elements enter from Y+24px, opacity 0→1. Hero title first, eyebrow second, description third, CTA fourth. Creates a top-down reveal cadence.</div>
+      </div>
+      <div class="motion-row">
+        <div class="motion-name">Progress Bar Fill</div>
+        <div class="motion-spec">0.6s / cubic-bezier(0.34, 1.56, 0.64, 1)</div>
+        <div class="motion-use">Slight spring overshoot on fill. The bounce reinforces the feeling of achievement when marking a video complete. Glow pulses once at completion.</div>
+      </div>
+      <div class="motion-row">
+        <div class="motion-name">Card Hover</div>
+        <div class="motion-spec">0.25s / ease / translateY(-4px)</div>
+        <div class="motion-use">Course cards lift 4px on hover. Border transitions from dim to bright. Feels responsive and physical. Box-shadow deepens slightly.</div>
+      </div>
+      <div class="motion-row">
+        <div class="motion-name">Scroll Reveal</div>
+        <div class="motion-spec">0.7s / ease / IntersectionObserver</div>
+        <div class="motion-use">Content sections animate in as they enter the viewport. Y+30px → Y0, opacity 0→1. Staggered within grids. No animation on reduced-motion preference.</div>
+      </div>
+      <div class="motion-row">
+        <div class="motion-name">Certificate Reveal</div>
+        <div class="motion-spec">1.2s / custom easing / 3 phases</div>
+        <div class="motion-use">Phase 1: Screen dims (0–200ms). Phase 2: Certificate scales in from 0.8 with blur (200–700ms). Phase 3: Confetti burst + glow line animates left to right (700–1200ms).</div>
+      </div>
+      <div class="motion-row">
+        <div class="motion-name">Streak Milestone</div>
+        <div class="motion-spec">0.5s / spring / badge overlay</div>
+        <div class="motion-use">At 7, 30, and 100 day streaks: badge bounces in, fire emoji pulses × 3, then settles. Only plays once per milestone. Skipped if user prefers reduced motion.</div>
+      </div>
+      <div class="motion-row">
+        <div class="motion-name">Checkbox Mark</div>
+        <div class="motion-spec">0.2s / ease-in-out / SVG path draw</div>
+        <div class="motion-use">Checkmark draws itself via SVG stroke-dashoffset animation. Checkbox background fills with gradient simultaneously. Immediate feedback for the key learning interaction.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- FOOTER -->
+<footer>
+  <div class="wrapper">
+    <div class="footer-logo">EduTrack</div>
+    <div class="footer-sub">Design Document v1.0 · February 2026 · Track. Learn. Earn.</div>
+  </div>
+</footer>
+
+<script>
+// === COSMOS PARTICLE BACKGROUND ===
+const canvas = document.getElementById('cosmos');
+const ctx = canvas.getContext('2d');
+
+function resize() {
+  canvas.width = window.innerWidth;
+  canvas.height = window.innerHeight;
+}
+resize();
+window.addEventListener('resize', resize);
+
+const particles = [];
+for (let i = 0; i < 120; i++) {
+  particles.push({
+    x: Math.random() * window.innerWidth,
+    y: Math.random() * window.innerHeight,
+    r: Math.random() * 1.5 + 0.2,
+    vx: (Math.random() - 0.5) * 0.15,
+    vy: (Math.random() - 0.5) * 0.15,
+    alpha: Math.random() * 0.6 + 0.1,
+    color: ['79, 143, 255', '123, 95, 255', '0, 229, 192'][Math.floor(Math.random() * 3)]
+  });
+}
+
+// Nebula blobs
+const nebulae = [
+  { x: 0.8, y: 0.2, r: 300, color: '79, 143, 255', a: 0.06 },
+  { x: 0.1, y: 0.7, r: 280, color: '123, 95, 255', a: 0.05 },
+  { x: 0.5, y: 0.9, r: 200, color: '0, 229, 192', a: 0.04 },
+];
+
+function draw() {
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+  // Draw nebulae
+  nebulae.forEach(n => {
+    const grd = ctx.createRadialGradient(
+      n.x * canvas.width, n.y * canvas.height, 0,
+      n.x * canvas.width, n.y * canvas.height, n.r
+    );
+    grd.addColorStop(0, `rgba(${n.color}, ${n.a})`);
+    grd.addColorStop(1, `rgba(${n.color}, 0)`);
+    ctx.fillStyle = grd;
+    ctx.beginPath();
+    ctx.arc(n.x * canvas.width, n.y * canvas.height, n.r, 0, Math.PI * 2);
+    ctx.fill();
+  });
+
+  // Draw particles
+  particles.forEach(p => {
+    p.x += p.vx;
+    p.y += p.vy;
+    if (p.x < 0) p.x = canvas.width;
+    if (p.x > canvas.width) p.x = 0;
+    if (p.y < 0) p.y = canvas.height;
+    if (p.y > canvas.height) p.y = 0;
+
+    ctx.beginPath();
+    ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+    ctx.fillStyle = `rgba(${p.color}, ${p.alpha})`;
+    ctx.fill();
+  });
+
+  // Draw connecting lines for close particles
+  for (let i = 0; i < particles.length; i++) {
+    for (let j = i + 1; j < particles.length; j++) {
+      const dx = particles[i].x - particles[j].x;
+      const dy = particles[i].y - particles[j].y;
+      const dist = Math.sqrt(dx * dx + dy * dy);
+      if (dist < 80) {
+        ctx.beginPath();
+        ctx.moveTo(particles[i].x, particles[i].y);
+        ctx.lineTo(particles[j].x, particles[j].y);
+        ctx.strokeStyle = `rgba(79, 143, 255, ${0.08 * (1 - dist / 80)})`;
+        ctx.lineWidth = 0.5;
+        ctx.stroke();
+      }
+    }
+  }
+
+  requestAnimationFrame(draw);
+}
+draw();
+
+// === SCROLL REVEAL ===
+const reveals = document.querySelectorAll('.reveal');
+const observer = new IntersectionObserver((entries) => {
+  entries.forEach((entry, i) => {
+    if (entry.isIntersecting) {
+      entry.target.style.transitionDelay = `${i * 0.05}s`;
+      entry.target.classList.add('visible');
+      observer.unobserve(entry.target);
+    }
+  });
+}, { threshold: 0.12 });
+
+reveals.forEach(el => observer.observe(el));
+</script>
+</body>
+</html>

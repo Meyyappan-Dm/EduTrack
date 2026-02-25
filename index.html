@@ -1,0 +1,237 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>EduTrack — Learn. Track. Earn.</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&family=JetBrains+Mono:wght@300;400&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <canvas id="cosmos"></canvas>
+
+    <!-- Navigation -->
+    <nav id="navbar">
+      <div class="nav-inner">
+        <div class="nav-logo">EduTrack</div>
+        <ul class="nav-links">
+          <li><a href="#home">Home</a></li>
+          <li><a href="#catalog">Courses</a></li>
+          <li>
+            <a href="#profile" id="profileLink" style="display: none"
+              >Profile</a
+            >
+          </li>
+          <li>
+            <a href="#dashboard" id="dashboardLink" style="display: none"
+              >Dashboard</a
+            >
+          </li>
+        </ul>
+        <div class="nav-actions">
+          <button id="authBtn" class="nav-badge">Sign In</button>
+          <button
+            id="logoutBtn"
+            style="display: none"
+            class="nav-badge logout-btn"
+          >
+            Logout
+          </button>
+        </div>
+      </div>
+    </nav>
+
+    <!-- Main Container -->
+    <main id="app">
+      <!-- Home Page -->
+      <section id="home" class="page active">
+        <section class="hero">
+          <div class="wrapper">
+            <div class="hero-eyebrow">EduTrack — Learn. Track. Earn.</div>
+            <h1 class="hero-title">
+              <span class="line1">Learn.</span>
+              <span class="line2">Track. Earn.</span>
+            </h1>
+            <p class="hero-sub">
+              Free, world-class computer science courses. Track every lecture.
+              Earn verified certificates. Build your portfolio.
+            </p>
+            <div class="hero-meta">
+              <div class="hero-meta-item">
+                <span class="hero-meta-label">Courses</span>
+                <span class="hero-meta-value" id="courseCount">0</span>
+              </div>
+              <div class="hero-meta-item">
+                <span class="hero-meta-label">Learners</span>
+                <span class="hero-meta-value">2.4K+</span>
+              </div>
+              <div class="hero-meta-item">
+                <span class="hero-meta-label">Certificates</span>
+                <span class="hero-meta-value" id="certCount">0</span>
+              </div>
+            </div>
+            <button class="hero-cta" onclick="scrollToElement('catalog')">
+              Browse Courses
+            </button>
+          </div>
+        </section>
+      </section>
+
+      <!-- Catalog Page -->
+      <section id="catalog" class="page">
+        <div class="wrapper" style="padding-top: 120px">
+          <div class="section-label">Courses</div>
+          <h2 class="section-title">Course Catalog</h2>
+          <p class="section-desc">
+            Choose a course below and start learning today. Track your progress
+            and earn certificates.
+          </p>
+
+          <div class="filter-bar">
+            <button class="filter-btn active" data-filter="all">All</button>
+            <button class="filter-btn" data-filter="beginner">Beginner</button>
+            <button class="filter-btn" data-filter="intermediate">
+              Intermediate
+            </button>
+            <button class="filter-btn" data-filter="advanced">Advanced</button>
+          </div>
+
+          <div id="courseGrid" class="courses-grid">
+            <!-- Courses populated by JS -->
+          </div>
+        </div>
+      </section>
+
+      <!-- Course Detail Page -->
+      <section id="courseDetail" class="page">
+        <div class="wrapper" style="padding-top: 120px">
+          <button class="back-btn" onclick="goBack()">← Back to Courses</button>
+
+          <div id="courseDetailContent">
+            <!-- Populated by JS -->
+          </div>
+        </div>
+      </section>
+
+      <!-- Dashboard Page -->
+      <section id="dashboard" class="page">
+        <div class="wrapper" style="padding-top: 120px">
+          <div class="section-label">Your Dashboard</div>
+          <h2 class="section-title" id="userGreeting">Welcome, Learner!</h2>
+
+          <div class="stats-grid" id="statsGrid">
+            <!-- Stats populated by JS -->
+          </div>
+
+          <div style="margin-top: 60px">
+            <h3
+              class="section-title"
+              style="font-size: 24px; margin-bottom: 30px"
+            >
+              Active Courses
+            </h3>
+            <div id="activeCoursesList" style="display: grid; gap: 16px">
+              <!-- Active courses populated by JS -->
+            </div>
+          </div>
+
+          <div style="margin-top: 60px">
+            <h3
+              class="section-title"
+              style="font-size: 24px; margin-bottom: 30px"
+            >
+              Certificates Earned
+            </h3>
+            <div id="certificatesList" style="display: grid; gap: 16px">
+              <!-- Certificates populated by JS -->
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Profile Page -->
+      <section id="profile" class="page">
+        <div class="wrapper" style="padding-top: 120px">
+          <button class="back-btn" onclick="goBack()">← Back</button>
+          <div id="profileContent">
+            <!-- Profile populated by JS -->
+          </div>
+        </div>
+      </section>
+
+      <!-- Certificate Display Page -->
+      <section id="certificateView" class="page">
+        <div class="wrapper" style="padding-top: 120px">
+          <button class="back-btn" onclick="goBack()">← Back</button>
+          <div id="certificateContent">
+            <!-- Certificate populated by JS -->
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Auth Modal -->
+    <div id="authModal" class="modal">
+      <div class="modal-content">
+        <button class="modal-close" onclick="closeAuthModal()">&times;</button>
+        <h2>Sign In or Create Account</h2>
+        <p>Track your progress and earn certificates</p>
+        <div class="auth-form">
+          <input
+            type="email"
+            id="emailInput"
+            placeholder="Email address"
+            class="form-input"
+          />
+          <input
+            type="text"
+            id="nameInput"
+            placeholder="Full name (for new accounts)"
+            class="form-input"
+          />
+          <button id="submitAuthBtn" class="btn-primary" onclick="handleAuth()">
+            Continue
+          </button>
+        </div>
+        <div
+          style="
+            text-align: center;
+            margin-top: 20px;
+            font-size: 12px;
+            color: var(--text-dim);
+          "
+        >
+          Demo mode: Use any email to sign in
+        </div>
+      </div>
+    </div>
+
+    <!-- Completion Modal -->
+    <div id="completionModal" class="modal">
+      <div class="modal-content celebration-modal">
+        <div class="confetti" id="confetti"></div>
+        <div style="text-align: center; z-index: 10; position: relative">
+          <div style="font-size: 60px; margin-bottom: 20px">🎓</div>
+          <h2 style="color: var(--accent3); margin-bottom: 10px">
+            Course Complete!
+          </h2>
+          <p style="color: var(--text-muted); margin-bottom: 30px">
+            Congratulations! You've earned your certificate.
+          </p>
+          <button class="btn-primary" onclick="viewCertificate()">
+            View Certificate
+          </button>
+          <button class="btn-secondary" onclick="closeCelebration()">
+            Continue Learning
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <script src="frontend/app.js"></script>
+  </body>
+</html>

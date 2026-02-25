@@ -1,0 +1,8 @@
+Flask==2.3.3
+Flask-CORS==4.0.0
+Flask-SQLAlchemy==3.0.5
+Flask-Migrate==4.0.5
+PyJWT==2.8.0
+Werkzeug==2.3.7
+reportlab==4.0.7
+SQLAlchemy==2.0.20
